@@ -15,18 +15,31 @@ const LINE =
 
 const OUTPUT_PATH = "/output/entry.txt";
 
-function main(): void {
-  if (LINE.length < 1 || LINE.length > 160) {
-    throw new Error(`entry must be 1-160 characters, got ${LINE.length}`);
+const MIN_LENGTH = 1;
+const MAX_LENGTH = 160;
+
+function validateEntry(line: string): void {
+  if (line.length < MIN_LENGTH || line.length > MAX_LENGTH) {
+    throw new Error(
+      `entry must be ${MIN_LENGTH}-${MAX_LENGTH} characters, got ${line.length}`,
+    );
   }
-  if (LINE.includes("\n") || LINE.includes("\r")) {
+  if (line.includes("\n") || line.includes("\r")) {
     throw new Error("entry must be a single line");
   }
-  if (LINE.trim().length === 0) {
+  if (line.trim().length === 0) {
     throw new Error("entry must not be only whitespace");
   }
+}
+
+function writeEntry(line: string): void {
   mkdirSync(dirname(OUTPUT_PATH), { recursive: true });
-  writeFileSync(OUTPUT_PATH, LINE, "utf8");
+  writeFileSync(OUTPUT_PATH, line, "utf8");
+}
+
+function main(): void {
+  validateEntry(LINE);
+  writeEntry(LINE);
 }
 
 main();
